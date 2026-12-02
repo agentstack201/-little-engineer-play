@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: 'Tajawal', 'Baloo Bhaijaan 2', system-ui, sans-serif;
+  color: #3C3C3C;
+  background: linear-gradient(180deg, #EBF9FF 0%, #D7F5C8 100%);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  overscroll-behavior: none;
+}
+* { -webkit-touch-callout: none; }
+button { touch-action: manipulation; }
+
+@layer components {
+  .btn3d {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-2xl font-display font-extrabold
+      border-b-[6px] active:border-b-0 active:translate-y-[6px] transition-all select-none
+      min-h-[56px] px-6 text-white outline-none focus-visible:ring-4 focus-visible:ring-sky/40;
+  }
+  .btn-green { @apply bg-feather border-feather-lip hover:brightness-105; }
+  .btn-blue { @apply bg-sky border-sky-lip hover:brightness-105; }
+  .btn-gold { @apply bg-sun border-sun-lip hover:brightness-105 text-[#7A5200]; }
+  .btn-orange { @apply bg-fox border-fox-lip hover:brightness-105; }
+  .btn-berry { @apply bg-berry border-berry-lip hover:brightness-105; }
+  .btn-lav { @apply bg-lav border-lav-lip hover:brightness-105; }
+  .btn-white { @apply bg-white border-slate-200 border-2 border-b-[6px] text-slate-600 hover:bg-slate-50; }
+  .card { @apply bg-white rounded-3xl border-2 border-slate-200; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-2xl bg-white/90 border-2 border-slate-200 border-b-4 px-3 h-12 font-display font-extrabold; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.scroll-soft { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.scroll-soft::-webkit-scrollbar { width: 8px; }
+.scroll-soft::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
