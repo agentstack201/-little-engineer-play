@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useGame } from '../context/GameContext';
 import sound from '../utils/soundEngine';
+import voice from '../utils/voice';
 import Mascot from './Mascot';
 import { Tree } from './ForestBackground';
 
@@ -19,7 +20,16 @@ export default function EyeRestModal() {
   const step = Math.min(STEPS.length - 1, Math.floor(((SECONDS - left) / SECONDS) * STEPS.length));
 
   useEffect(() => {
+    voice.speak(STEPS[step].text, { rate: 0.85 });
+  }, [step]);
+
+  useEffect(() => {
+    voice.speak('وقت استراحة لعيونك الحلوة! ' + STEPS[0].text, { rate: 0.88 });
+  }, []);
+
+  useEffect(() => {
     if (left <= 0) {
+      voice.speak('أحسنت! يلا نكمل اللعب');
       sound.sticker();
       return;
     }

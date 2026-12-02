@@ -6,6 +6,8 @@ import sound from '../utils/soundEngine';
 import Mascot from './Mascot';
 import { ShapeIcon } from './ShapePiece';
 import TopHud from './TopHud';
+import voice from '../utils/voice';
+import { useGame as useGameCtx } from '../context/GameContext';
 import { StarIcon } from './VictoryModal';
 
 function TierCard({ tier, index }) {
@@ -21,6 +23,7 @@ function TierCard({ tier, index }) {
       onClick={() => {
         sound.unlock();
         sound.click();
+        voice.speak(tier.name);
         game.selectTier(tier.id);
       }}
       initial={{ y: 60, opacity: 0 }}
@@ -32,7 +35,7 @@ function TierCard({ tier, index }) {
       style={{ borderColor: tier.color + '66', borderBottomColor: tier.lip }}
     >
       {/* رسمة */}
-      <div className="relative h-24 sm:h-28 rounded-2xl overflow-hidden flex items-end justify-center gap-1 pb-2" style={{ background: tier.soft }}>
+      <div className="relative h-20 sm:h-24 rounded-2xl overflow-hidden flex items-end justify-center gap-1 pb-2" style={{ background: tier.soft }}>
         <div className="absolute inset-x-0 bottom-0 h-6" style={{ background: tier.color + '33' }} />
         {tier.shapes.map((s, i) => (
           <motion.div
@@ -76,6 +79,41 @@ function TierCard({ tier, index }) {
   );
 }
 
+function PlayersToggle() {
+  const game = useGameCtx();
+  const opts = [
+    { v: 1, label: 'ألعب وحدي', icon: '🧒', hint: 'لعب فردي' },
+    { v: 2, label: 'نلعب بالتناوب', icon: '🧒🧒', hint: 'لعب تعاوني' },
+  ];
+  return (
+    <div className="mt-3 inline-flex gap-2 rounded-3xl bg-white/80 border-2 border-slate-200 p-1.5" role="radiogroup" aria-label="عدد اللاعبين">
+      {opts.map((o) => {
+        const on = game.players === o.v;
+        return (
+          <button
+            key={o.v}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => {
+              sound.unlock();
+              sound.click();
+              game.setPlayers(o.v);
+              voice.speak(o.v === 2 ? 'نلعب بالتناوب! كل بطل يضع قطعة' : 'ألعب وحدي');
+            }}
+            className={`min-h-[56px] px-4 sm:px-5 rounded-2xl font-display font-extrabold text-base sm:text-lg flex items-center gap-2 border-b-[5px] transition-all ${
+              on ? 'bg-sky text-white border-sky-lip' : 'bg-transparent text-slate-500 border-transparent hover:bg-slate-50'
+            }`}
+          >
+            <span className="text-xl">{o.icon}</span>
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function WelcomeScreen() {
   return (
     <div className="relative z-10 h-[100dvh] flex flex-col">
@@ -107,12 +145,14 @@ export default function WelcomeScreen() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
-            className="mt-4 sm:mt-6 font-display font-bold text-slate-600 text-lg sm:text-xl text-center"
+            className="mt-3 sm:mt-4 font-display font-bold text-slate-600 text-lg sm:text-xl text-center"
           >
             ساعد أرنوب يبني جسراً بالأشكال الهندسية ليعبر النهر إلى بيت الشجرة 🥕
           </motion.p>
 
-          <div className="mt-5 sm:mt-7 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 w-full">
+          <PlayersToggle />
+
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 w-full">
             {TIERS.map((t, i) => (
               <TierCard key={t.id} tier={t} index={i} />
             ))}

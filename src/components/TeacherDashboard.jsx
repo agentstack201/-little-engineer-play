@@ -13,10 +13,13 @@ import {
   CheckCircle2,
   BarChart3,
   Users,
+  Filter,
+  Mic,
 } from 'lucide-react';
 import { useGame, BREAK_AFTER_LEVELS, BREAK_AFTER_SECONDS } from '../context/GameContext';
 import { LEVELS, MASTERY_SHAPES, SHAPES, TIERS, getTier } from '../data/levels';
 import sound from '../utils/soundEngine';
+import voice from '../utils/voice';
 import { ShapeIcon } from './ShapePiece';
 import { StarIcon } from './VictoryModal';
 
@@ -103,6 +106,20 @@ export function buildEvaluation(analytics, progress, tierId) {
       notes.push(`التوصية: الاستمرار في مرحلة "${tier.name}" مع التشجيع اللفظي والاحتفاء بالإنجاز.`);
     }
   }
+  // التمييز البصري (القطع الزائدة)
+  if (a.distractorLevels > 0) {
+    const perLevel = (a.distractorDrops || 0) / a.distractorLevels;
+    notes.push(
+      perLevel < 0.5
+        ? 'ميّز الطفل القطع الزائدة وتركها جانباً دون محاولة وضعها، ما يدل على تمييز بصري دقيق بين الأشكال المتشابهة (كالدائرة ونصف الدائرة).'
+        : `حاول الطفل وضع القطع الزائدة ${a.distractorDrops} مرة؛ يُنصح بنشاط "ما الشكل المختلف؟" لتعزيز التمييز البصري.`
+    );
+  }
+  if (a.turnLevels > 0) {
+    notes.push(
+      `لُعب ${a.turnLevels} مستوى بنمط التناوب الثنائي، ما يدعم اللعب التعاوني (تصنيف بارتن) ومهارات انتظار الدور والمشاركة.`
+    );
+  }
   notes.push(`مدة اللعب النشط: ${formatTime(a.playSeconds)}، وأخذ الطفل ${a.breaksTaken} استراحة لعيونه.`);
   return notes;
 }
@@ -122,6 +139,8 @@ function buildReportText(game) {
     `التلميحات المستخدمة: ${a.hints} (منها ${a.autoHints} تلقائية)`,
     `وقت اللعب النشط: ${formatTime(a.playSeconds)}`,
     `الاستراحات: ${a.breaksTaken}`,
+    `محاولات وضع القطع الزائدة (التمييز): ${a.distractorDrops || 0}`,
+    `نمط اللعب: ${game.players === 2 ? 'تناوب ثنائي (تعاوني)' : 'فردي'}`,
     '',
     'إتقان الأشكال:',
     ...MASTERY_SHAPES.map((s) => {
@@ -150,6 +169,35 @@ function Kpi({ icon: Icon, label, value, color, sub }) {
         <div className="font-display font-extrabold text-xl sm:text-2xl text-ink leading-tight">{value}</div>
         {sub && <div className="text-xs text-slate-400 font-bold">{sub}</div>}
       </div>
+    </div>
+  );
+}
+
+function VoiceRow() {
+  const [on, setOn] = useState(voice.isEnabled());
+  const ok = voice.available();
+  return (
+    <div className="card border-b-4 p-3 flex flex-wrap items-center gap-3">
+      <div className="w-11 h-11 rounded-2xl bg-sky/15 text-sky flex items-center justify-center">
+        <Mic className="w-6 h-6" />
+      </div>
+      <div className="flex-1 min-w-[180px]">
+        <div className="font-display font-extrabold text-ink">الراوي الصوتي (نطق التوجيهات وأسماء الأشكال)</div>
+        <div className="text-xs font-bold text-slate-400">
+          {ok ? 'يوجد صوت عربي على هذا الجهاز ✓' : 'لا يوجد صوت عربي مثبت على هذا الجهاز — يعمل تلقائياً على الآيباد والجوال'}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          voice.setEnabled(!on);
+          setOn(!on);
+          if (!on) setTimeout(() => voice.speak('مرحباً! أنا أرنوب المهندس'), 50);
+        }}
+        className={`btn3d text-base ${on ? 'btn-green' : 'btn-white'}`}
+      >
+        {on ? 'مفعّل' : 'متوقف'}
+      </button>
     </div>
   );
 }
@@ -185,6 +233,14 @@ function ReportTab() {
         <Kpi icon={Lightbulb} label="التلميحات" value={a.hints} sub={`${a.autoHints} تلقائية`} color="#E5B400" />
         <Kpi icon={Eye} label="استراحات العيون" value={a.breaksTaken} sub={`كل ${BREAK_AFTER_SECONDS / 60} د أو ${BREAK_AFTER_LEVELS} مستويات`} color="#46A302" />
         <Kpi icon={BarChart3} label="أفضل سلسلة" value={game.bestStreak} sub="مستويات متتالية" color="#FF4B4B" />
+        <Kpi
+          icon={Filter}
+          label="التمييز (القطع الزائدة)"
+          value={a.distractorLevels ? `${a.distractorDrops || 0} محاولة` : '—'}
+          sub={a.distractorLevels ? `في ${a.distractorLevels} مستويات عبقرية` : 'يظهر في مرحلة المهندس العبقري'}
+          color="#CE82FF"
+        />
+        <Kpi icon={Users} label="نمط اللعب" value={game.players === 2 ? 'تناوب ثنائي' : 'فردي'} sub={`${a.turnLevels || 0} مستوى تعاوني`} color="#1899D6" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
@@ -274,6 +330,8 @@ function ReportTab() {
         </ul>
       </div>
 
+      <VoiceRow />
+
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={exportReport} className="btn3d btn-blue text-lg">
           <Download className="w-6 h-6" /> تصدير التقرير
@@ -333,9 +391,9 @@ function GameCardTab() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           ['اسم اللعبة', 'المهندس الصغير: جسر الغابة', '#58CC02'],
-          ['نوع اللعب', 'لعب بنائي وحل مشكلات', '#FF9600'],
+          ['نوع اللعب', 'بنائي · حل مشكلات · ذو قواعد مبسطة', '#FF9600'],
           ['الفئة العمرية', '3 – 6 سنوات (3 مراحل)', '#CE82FF'],
-          ['عدد اللاعبين ومدة اللعب', 'طفل أو طفلان بالتناوب · 10–15 دقيقة', '#1CB0F6'],
+          ['عدد اللاعبين ومدة اللعب', 'فردي أو طفلان بالتناوب · 10–15 دقيقة', '#1CB0F6'],
         ].map(([k, v, c]) => (
           <div key={k} className="rounded-2xl p-3 text-white border-b-[6px]" style={{ background: c, borderColor: 'rgba(0,0,0,0.15)' }}>
             <div className="text-xs font-bold opacity-90">{k}</div>
@@ -352,7 +410,7 @@ function GameCardTab() {
           </p>
         </Section>
         <Section title="✅ الأهداف السلوكية المتوقعة" color="#46A302">
-          <Li>أن يسمّي الطفل الشكل الهندسي عند الإشارة إليه.</Li>
+          <Li>أن يسمّي الطفل الشكل الهندسي عند الإشارة إليه (يسمع اسمه من الراوي عند لمس القطعة).</Li>
           <Li>أن يطابق القطعة مع الفراغ المناسب في المخطط بدقة لا تقل عن 80%.</Li>
           <Li>أن يميّز بين شكلين متشابهين (الدائرة ونصف الدائرة).</Li>
           <Li>أن يكمل نمطاً متكرراً بسيطاً (مثلث – مربع – مثلث – ؟).</Li>
@@ -375,8 +433,23 @@ function GameCardTab() {
             حكم من الكبار، مع التدرّج من المحسوس (ألوان مطابقة) إلى المجرد (مخطط صامت) وحرية الاختيار في بيئة مُعدّة.
           </p>
           <p>
-            <b>التعزيز الإيجابي:</b> النجوم والملصقات وعبارات المدح تعزيز فوري يرفع الدافعية دون أي عقاب.
+            <b>التعزيز الإيجابي:</b> النجوم والملصقات وعبارات المدح تعزيز فوري يرفع الدافعية دون أي عقاب. النجوم تكافئ
+            الاستقلالية لا "عدم الخطأ": الخطأ مسموح بحدود، والمساعدة التلقائية لا تُنقص النجوم.
           </p>
+        </Section>
+
+        <Section title="🧩 تصنيف اللعب" color="#A560E8">
+          <Li>
+            <b>حسب المحتوى (بياجيه / سميلانسكي):</b> لعب بنائي — يبني الطفل كلاً (الجسر) من أجزاء (الأشكال)، مع عناصر لعب ذي
+            قواعد مبسطة (قطعة لكل فراغ) تناسب نهاية مرحلة الروضة.
+          </Li>
+          <Li>
+            <b>حسب البعد الاجتماعي (بارتن):</b> لعب فردي، أو تعاوني بالتناوب عبر وضع "نلعب بالتناوب" حيث يضع كل طفل قطعة ثم ينتظر
+            دوره.
+          </Li>
+          <Li>
+            <b>حسب الوظيفة:</b> لعب معرفي (تمييز وتصنيف وأنماط) وحركي دقيق (السحب والإفلات) ولغوي (تسمية الأشكال بالراوي الصوتي).
+          </Li>
         </Section>
 
         <Section title="🏛️ الأسس والعوامل المراعاة" color="#A560E8">
@@ -387,10 +460,11 @@ function GameCardTab() {
             <b>تربوية:</b> التعلّم النشط، التدرّج في الصعوبة، التغذية الراجعة الفورية، ربط الرياضيات بقصة.
           </Li>
           <Li>
-            <b>اجتماعية:</b> اللعب بالتناوب مع زميل، الحوار مع المعلمة، الاحتفاء الجماعي بعبور الجسر.
+            <b>اجتماعية:</b> وضع التناوب الثنائي (انتظار الدور والمشاركة)، الحوار مع المعلمة، الاحتفاء الجماعي بعبور الجسر.
           </Li>
           <Li>
-            <b>عوامل ذاتية:</b> العمر والنضج المعرفي، المهارات الحركية الدقيقة، الفروق الفردية (3 مراحل عمرية).
+            <b>عوامل ذاتية:</b> العمر والنضج المعرفي، المهارات الحركية الدقيقة، عدم إتقان القراءة بعد (لذا تُنطق كل التوجيهات
+            صوتياً)، الفروق الفردية (3 مراحل عمرية).
           </Li>
           <Li>
             <b>عوامل بيئية:</b> بيئة الروضة والأجهزة المتاحة، دور المعلمة، اللغة والثقافة العربية، الوقت المتاح.
@@ -432,7 +506,7 @@ function GameCardTab() {
           <Li>مستكشف نشط يجرّب ويلاحظ ويصحّح ذاته.</Li>
           <Li>يتخذ القرار في اختيار القطعة ومكانها.</Li>
           <Li>يسمّي الأشكال ويعبّر عمّا فعله.</Li>
-          <Li>يتعاون مع زميله بالتناوب ويحتفل بالإنجاز.</Li>
+          <Li>في وضع التناوب: ينتظر دوره، يساعد زميله بالكلام لا باليد، ويحتفل بالإنجاز المشترك.</Li>
         </Section>
 
         <Section title="📊 تقويم تعلّم الطفل" color="#D93636">
@@ -455,7 +529,7 @@ function GameCardTab() {
           <Li>تنبيه استراحة العيون تلقائياً بعد 5 دقائق لعب متواصل أو 4 مستويات (قاعدة 20 ثانية للنظر بعيداً وتمديد اليدين).</Li>
           <Li>لا إعلانات ولا روابط خارجية ولا جمع بيانات؛ الحفظ محلي على الجهاز فقط.</Li>
           <Li>لا أصوات مخيفة ولا عقاب ولا علامات خطأ حمراء — أمان نفسي كامل.</Li>
-          <Li>أزرار كبيرة (56 بكسل فأكثر) وألوان عالية التباين وزر كتم الصوت.</Li>
+          <Li>أزرار كبيرة (56 بكسل فأكثر) وألوان عالية التباين وزر كتم الصوت، وتوجيهات مسموعة لا تتطلب القراءة.</Li>
           <Li>إشراف المعلمة، وجلسة قصيرة، ومسافة مناسبة من الشاشة.</Li>
           <Li>في النسخة الورقية: قطع كبيرة لا تُبلع، حواف مستديرة، خامات غير سامة.</Li>
         </Section>

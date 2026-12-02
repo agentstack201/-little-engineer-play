@@ -346,38 +346,55 @@ const BridgeCanvas = forwardRef(function BridgeCanvas(
           <Burst key={b.id} x={b.x} y={b.y} />
         ))}
 
-        {/* أزرار الفراغات (للنقر) */}
-        {level.slots.map((s) => {
-          if (filled[s.id]) return null;
-          const minU = 64 / scale; // لا تقل منطقة اللمس عن 64px
-          const w = Math.max(s.w, minU);
-          const h = Math.max(s.h, minU);
-          return (
-            <button
+        {/* علامات الفراغات (للوصول والاختبار) — لا تلتقط اللمس */}
+        {level.slots.map((s) =>
+          filled[s.id] ? null : (
+            <div
               key={s.id}
-              type="button"
               aria-label="فراغ في الجسر"
               data-shape={s.shape}
               data-slot={s.id}
-              onClick={() => onSlotTap?.(s.id)}
-              className={`absolute rounded-2xl outline-none ${selectedShape ? 'cursor-pointer' : 'cursor-default'}`}
-              style={{
-                left: pct(s.x + s.w / 2 - w / 2, STAGE_W),
-                top: pct(s.y + s.h / 2 - h / 2, STAGE_H),
-                width: pct(w, STAGE_W),
-                height: pct(h, STAGE_H),
-              }}
+              className="absolute rounded-2xl pointer-events-none"
+              style={{ left: pct(s.x, STAGE_W), top: pct(s.y, STAGE_H), width: pct(s.w, STAGE_W), height: pct(s.h, STAGE_H) }}
             >
               {selectedShape && (
                 <motion.span
-                  className="absolute inset-0 rounded-2xl border-[3px] border-dashed border-white"
-                  animate={{ opacity: [0.2, 0.8, 0.2] }}
+                  className="absolute -inset-1 rounded-2xl border-[3px] border-dashed border-white"
+                  animate={{ opacity: [0.2, 0.9, 0.2] }}
                   transition={{ duration: 1.2, repeat: Infinity }}
                 />
               )}
-            </button>
-          );
-        })}
+            </div>
+          )
+        )}
+
+        {/* طبقة لمس واحدة: تختار أقرب فراغ فارغ لنقطة اللمس (لا تتداخل المناطق على الشاشات الصغيرة) */}
+        {!crossing && !complete && (
+          <div
+            className={`absolute inset-0 ${selectedShape ? 'cursor-pointer' : ''}`}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const k = STAGE_W / r.width;
+              const px = (e.clientX - r.left) * k;
+              const py = (e.clientY - r.top) * k;
+              let best = null;
+              let bestD = Infinity;
+              for (const s of level.slots) {
+                if (filled[s.id]) continue;
+                const dx = Math.max(s.x - px, 0, px - (s.x + s.w));
+                const dy = Math.max(s.y - py, 0, py - (s.y + s.h));
+                const d = Math.hypot(dx, dy);
+                if (d < bestD) {
+                  bestD = d;
+                  best = s;
+                }
+              }
+              // نصف قطر سماحية يعادل ~40px على الشاشة كحد أدنى
+              const tol = Math.max(50, 40 * k);
+              onSlotTap?.(best && bestD <= tol ? best.id : null);
+            }}
+          />
+        )}
       </div>
 
       {/* أرنوب المهندس */}

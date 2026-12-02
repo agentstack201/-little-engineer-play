@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Flame, Lightbulb, Volume2, VolumeX, Rocket } from 'lucide-react';
+import { PLAYER_COLORS } from '../context/GameContext';
 import { useGame } from '../context/GameContext';
-import { DISTRACTOR_MSG, GENTLE, PRAISE, STAGE_H, STAGE_W, getLevel, getTier } from '../data/levels';
+import { DISTRACTOR_MSG, GENTLE, PRAISE, SHAPES, STAGE_H, STAGE_W, getLevel, getTier } from '../data/levels';
 import sound from '../utils/soundEngine';
+import voice from '../utils/voice';
 import BridgeCanvas from './BridgeCanvas';
 import TrayPiece from './ShapePiece';
 import VictoryModal from './VictoryModal';
@@ -25,9 +27,12 @@ function useElementSize(ref) {
   return size;
 }
 
-function computeStars(mistakes, hints) {
-  if (mistakes <= 1 && hints === 0) return 3;
-  if (mistakes <= 3 && hints <= 1) return 2;
+// النجوم تكافئ الاستقلالية لا "عدم الخطأ": سماحية تتناسب مع عدد القطع،
+// والتلميح التلقائي (سقالة) لا يُنقص النجوم — فقط طلب المساعدة يدوياً يُحتسب.
+function computeStars(mistakes, manualHints, slots) {
+  const tol = Math.max(1, Math.ceil(slots / 3));
+  if (mistakes <= tol && manualHints === 0) return 3;
+  if (mistakes <= tol * 2 + 1 && manualHints <= 1) return 2;
   return 1;
 }
 
@@ -50,7 +55,10 @@ function LevelPlay({ levelId, onReplay }) {
   const [result, setResult] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
 
-  const stats = useRef({ mistakes: 0, hints: 0, mismatchStreak: 0, errorsSinceLast: 0 });
+  const stats = useRef({ mistakes: 0, hints: 0, manualHints: 0, mismatchStreak: 0, errorsSinceLast: 0 });
+  const twoPlayers = game.players === 2;
+  const [turn, setTurn] = useState(0);
+  const [turnCounts, setTurnCounts] = useState([0, 0]);
   const stageRef = useRef(null);
   const areaRef = useRef(null);
   const pieceRefs = useRef({});
@@ -62,6 +70,7 @@ function LevelPlay({ levelId, onReplay }) {
   const trayPieceSize = shortScreen ? 58 : area.w < 640 ? 66 : area.w < 1000 ? 80 : 92;
 
   const say = useCallback((text, m = 'idle', ms = 2200) => {
+    voice.speak(text);
     setSpeech(text);
     setSpeechKey((k) => k + 1);
     setMood(m);
@@ -73,8 +82,17 @@ function LevelPlay({ levelId, onReplay }) {
   }, []);
 
   useEffect(() => {
-    moodTimer.current = setTimeout(() => setSpeech(null), 3800);
-    return () => clearTimeout(moodTimer.current);
+    moodTimer.current = setTimeout(() => setSpeech(null), 4200);
+    const vt = setTimeout(
+      () => voice.speak(twoPlayers ? `${level.intro}. يبدأ البطل الأول` : level.intro),
+      500
+    );
+    return () => {
+      clearTimeout(moodTimer.current);
+      clearTimeout(vt);
+      voice.stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const emptySlots = level.slots.filter((s) => !filled[s.id]);
@@ -130,6 +148,7 @@ function LevelPlay({ levelId, onReplay }) {
       }
       if (!target) return;
       stats.current.hints += 1;
+      if (!auto) stats.current.manualHints += 1;
       game.recordHint(auto);
       setHint(target);
       sound.hint();
@@ -143,7 +162,7 @@ function LevelPlay({ levelId, onReplay }) {
       if (phase !== 'build') return 'none';
       const correct = !piece.distractor && piece.shape === slot.shape;
       const firstTry = stats.current.errorsSinceLast === 0;
-      game.recordAttempt({ shape: piece.shape, correct, firstTry });
+      game.recordAttempt({ shape: piece.shape, correct, firstTry, distractor: !!piece.distractor });
 
       if (correct) {
         const nextCombo = combo + 1;
@@ -162,6 +181,10 @@ function LevelPlay({ levelId, onReplay }) {
         setTimeout(() => setBursts((b) => b.filter((x) => x.id !== bid)), 900);
 
         const remaining = level.slots.filter((s) => !nf[s.id]).length;
+        if (twoPlayers) {
+          setTurnCounts((c) => c.map((v, i) => (i === turn ? v + 1 : v)));
+          setTurn((t) => 1 - t);
+        }
         if (remaining === 0) {
           say('الجسر جاهز! يلا نعبر 🎉', 'cheer', 4000);
           setTimeout(() => {
@@ -171,7 +194,8 @@ function LevelPlay({ levelId, onReplay }) {
             setTimeout(() => setShowConfetti(false), 3000);
           }, 450);
         } else {
-          say(nextCombo >= 3 ? `${pick(PRAISE)} 🔥 ×${nextCombo}` : pick(PRAISE), 'cheer', 1600);
+          if (twoPlayers) say(`${pick(PRAISE)} الآن دور ${PLAYER_COLORS[1 - turn].name}`, 'cheer', 2200);
+          else say(nextCombo >= 3 ? `${pick(PRAISE)} 🔥 ×${nextCombo}` : pick(PRAISE), 'cheer', 1600);
         }
         return 'snap';
       }
@@ -191,12 +215,13 @@ function LevelPlay({ levelId, onReplay }) {
       }
       return 'wrong';
     },
-    [phase, combo, filled, hint, level.slots, game, say, showHintFor]
+    [phase, combo, filled, hint, level.slots, game, say, showHintFor, twoPlayers, turn]
   );
 
   // السحب والإفلات
-  const onDragStart = useCallback(() => {
+  const onDragStart = useCallback((piece) => {
     sound.pick();
+    voice.speak(SHAPES[piece.shape].name, { rate: 0.85 });
     setSelected(null);
   }, []);
   const onDragMove = useCallback(
@@ -227,7 +252,11 @@ function LevelPlay({ levelId, onReplay }) {
       if (phase !== 'build') return;
       sound.pick();
       setSelected((cur) => (cur === piece.id ? null : piece.id));
-      if (selected !== piece.id) say('اختر مكانها في الجسر 👆', 'idle', 1800);
+      if (selected !== piece.id) {
+        setSpeech(`${SHAPES[piece.shape].name}! أين مكانه في الجسر؟ 👆`);
+        setSpeechKey((k) => k + 1);
+        voice.speak(`${SHAPES[piece.shape].name}`, { rate: 0.85 });
+      }
     },
     [phase, selected, say]
   );
@@ -237,6 +266,7 @@ function LevelPlay({ levelId, onReplay }) {
         say('اختر قطعة من الصندوق أولاً 👇', 'idle', 1800);
         return;
       }
+      if (!slotId) return;
       const piece = level.pieces.find((p) => p.id === selected);
       const slot = level.slots.find((s) => s.id === slotId);
       if (piece && slot) {
@@ -302,13 +332,14 @@ function LevelPlay({ levelId, onReplay }) {
   }, [phase, startCrossing]);
 
   const onArrive = useCallback(() => {
-    const stars = computeStars(stats.current.mistakes, stats.current.hints);
+    const stars = computeStars(stats.current.mistakes, stats.current.manualHints, level.slots.length);
     const r = game.completeLevel(level.id, stars);
     sound.victory();
-    setResult({ stars, ...r, mistakes: stats.current.mistakes, hints: stats.current.hints });
+    setTimeout(() => voice.speak(twoPlayers ? 'تعاون رائع! بنيتما الجسر معاً' : 'أحسنت يا مهندس! عبرنا الجسر'), 900);
+    setResult({ stars, ...r, mistakes: stats.current.mistakes, hints: stats.current.hints, turnCounts: twoPlayers ? turnCounts : null });
     setPhase('won');
     setShowConfetti(true);
-  }, [game, level.id]);
+  }, [game, level.id, level.slots.length, twoPlayers, turnCounts]);
 
   const nextId = game.nextLevelId(level.id);
   const selectedPiece = level.pieces.find((p) => p.id === selected);
@@ -349,6 +380,21 @@ function LevelPlay({ levelId, onReplay }) {
             </motion.div>
           </div>
         </div>
+
+        {twoPlayers && (
+          <motion.div
+            key={turn}
+            initial={{ scale: 0.6, rotate: -8 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 14 }}
+            className="shrink-0 h-[52px] px-3 rounded-2xl border-b-[5px] text-white flex items-center gap-2 font-display font-extrabold"
+            style={{ background: PLAYER_COLORS[turn].color, borderColor: PLAYER_COLORS[turn].lip }}
+            aria-live="polite"
+          >
+            <span className="text-2xl">{PLAYER_COLORS[turn].emoji}</span>
+            <span className="hidden sm:inline text-base">دور {PLAYER_COLORS[turn].name}</span>
+          </motion.div>
+        )}
 
         <AnimatePresence>
           {combo >= 2 && (

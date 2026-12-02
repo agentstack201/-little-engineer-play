@@ -1,10 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { LEVELS, MASTERY_SHAPES, getLevel, levelsForTier } from '../data/levels';
 import sound from '../utils/soundEngine';
+import voice from '../utils/voice';
 
 const STORAGE_KEY = 'le_state_v1';
 export const BREAK_AFTER_SECONDS = 5 * 60;
 export const BREAK_AFTER_LEVELS = 4;
+
+// ألوان اللاعبَين في وضع "اللعب بالتناوب"
+export const PLAYER_COLORS = [
+  { name: 'البطل الأول', emoji: '🐰', color: '#58CC02', lip: '#46A302' },
+  { name: 'البطل الثاني', emoji: '🦊', color: '#FF9600', lip: '#CC7800' },
+];
 
 const emptyAnalytics = () => ({
   sessionStarted: new Date().toISOString(),
@@ -19,6 +26,10 @@ const emptyAnalytics = () => ({
   levelsPlayed: 0,
   levelsCompleted: 0,
   breaksTaken: 0,
+  // التمييز: هل يترك الطفل القطع الزائدة؟ (محاولات وضع قطعة لا مكان لها)
+  distractorDrops: 0,
+  distractorLevels: 0,
+  turnLevels: 0,
   shapeStats: Object.fromEntries(
     [...MASTERY_SHAPES, 'circle'].map((s) => [s, { attempts: 0, correct: 0, firstTry: 0 }])
   ),
@@ -54,6 +65,7 @@ export function GameProvider({ children }) {
     return { ...base, ...a, shapeStats: { ...base.shapeStats, ...(a.shapeStats || {}) } };
   });
   const [muted, setMutedState] = useState(sound.isMuted());
+  const [players, setPlayers] = useState(saved?.players || 1);
 
   // سلامة الطفل: الاستراحة
   const [continuousSeconds, setContinuousSeconds] = useState(0);
@@ -70,12 +82,12 @@ export function GameProvider({ children }) {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ tierId, progress, stickers, analytics, bestStreak })
+        JSON.stringify({ tierId, progress, stickers, analytics, bestStreak, players })
       );
     } catch {
       /* ignore */
     }
-  }, [tierId, progress, stickers, analytics, bestStreak]);
+  }, [tierId, progress, stickers, analytics, bestStreak, players]);
 
   // مؤقّت وقت اللعب الفعلي + الاستراحة التلقائية
   const pausedRef = useRef(false);
@@ -103,6 +115,7 @@ export function GameProvider({ children }) {
 
   const setMuted = useCallback((v) => {
     sound.setMuted(v);
+    if (v) voice.stop();
     setMutedState(v);
   }, []);
 
@@ -157,8 +170,12 @@ export function GameProvider({ children }) {
   const goMap = useCallback(() => setScreen('map'), []);
   const goWelcome = useCallback(() => setScreen('welcome'), []);
 
-  const recordAttempt = useCallback(({ shape, correct, firstTry }) => {
+  const recordAttempt = useCallback(({ shape, correct, firstTry, distractor }) => {
     setAnalytics((a) => {
+      // القطعة الزائدة لا تُحسب ضد إتقان شكلها — تُسجَّل كمهارة "تمييز" مستقلة
+      if (distractor) {
+        return { ...a, attempts: a.attempts + 1, mismatches: a.mismatches + 1, distractorDrops: (a.distractorDrops || 0) + 1 };
+      }
       const st = a.shapeStats[shape] || { attempts: 0, correct: 0, firstTry: 0 };
       return {
         ...a,
@@ -199,10 +216,15 @@ export function GameProvider({ children }) {
       setStreak(ns);
       setBestStreak((b) => Math.max(b, ns));
       setLevelsSinceBreak((n) => n + 1);
-      setAnalytics((a) => ({ ...a, levelsCompleted: a.levelsCompleted + 1 }));
+      setAnalytics((a) => ({
+        ...a,
+        levelsCompleted: a.levelsCompleted + 1,
+        distractorLevels: (a.distractorLevels || 0) + (lvl.pieces.some((p) => p.distractor) ? 1 : 0),
+        turnLevels: (a.turnLevels || 0) + (players === 2 ? 1 : 0),
+      }));
       return { newSticker, isFirst, streak: ns };
     },
-    [progress, stickers, streak]
+    [progress, stickers, streak, players]
   );
 
   const nextLevelId = useCallback((id) => {
@@ -249,6 +271,8 @@ export function GameProvider({ children }) {
     bestStreak,
     analytics,
     muted,
+    players,
+    setPlayers,
     totalStars,
     totalLevels: LEVELS.length,
     continuousSeconds,

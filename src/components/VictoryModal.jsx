@@ -4,6 +4,7 @@ import { ArrowLeft, Flame, Map, RotateCcw } from 'lucide-react';
 import sound from '../utils/soundEngine';
 import Mascot from './Mascot';
 import StickerArt from './StickerArt';
+import { PLAYER_COLORS } from '../context/GameContext';
 
 export function StarIcon({ filled = true, className = '', style }) {
   return (
@@ -85,6 +86,23 @@ export default function VictoryModal({ level, tier, result, hasNext, onNext, onR
           <Flame className="w-6 h-6 fill-fox" />
           سلسلة الإنجاز: {streak} {streak >= 3 ? '— أنت نار! 🔥' : ''}
         </motion.div>
+
+        {/* وضع التناوب: احتفاء بالتعاون */}
+        {result.turnCounts && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.7 }}
+            className="mt-2 flex items-center justify-center gap-2 flex-wrap font-display font-extrabold"
+          >
+            <span className="text-slate-500">🤝 بنينا الجسر معاً:</span>
+            {PLAYER_COLORS.map((p, i) => (
+              <span key={i} className="rounded-xl px-2.5 py-0.5 text-white" style={{ background: p.color }}>
+                {p.emoji} {result.turnCounts[i]} قطع
+              </span>
+            ))}
+          </motion.div>
+        )}
 
         {/* الملصق الجديد */}
         {newSticker && (
