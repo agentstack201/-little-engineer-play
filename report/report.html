@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>تقرير لعبة المهندس الصغير: جسر الغابة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Tajawal', sans-serif; color: #2B2B2B; font-size: 10.2pt; line-height: 1.56; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; padding: 13mm 15mm 12mm; position: relative; overflow: hidden; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .foot { position: absolute; bottom: 6mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 8pt; color: #94A3B8; border-top: 1px solid #E2E8F0; padding-top: 2mm; }
+  h1, h2, h3 { font-family: 'Baloo Bhaijaan 2', 'Tajawal', sans-serif; margin: 0; line-height: 1.25; }
+  h2 { font-size: 15pt; color: #46A302; display: flex; align-items: center; gap: 8px; margin: 0 0 2.5mm; }
+  h2 .num { background: #58CC02; color: #fff; border-radius: 8px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; font-size: 12pt; box-shadow: 0 3px 0 #46A302; }
+  h3 { font-size: 11.5pt; color: #1899D6; margin: 2.5mm 0 1mm; }
+  p { margin: 0 0 2mm; text-align: justify; }
+  ul { margin: 0 0 2mm; padding-right: 5mm; }
+  li { margin-bottom: 0.6mm; }
+  b { color: #1F2937; }
+  .section { margin-bottom: 3.5mm; }
+
+  /* الغلاف المختصر */
+  .cover { border-radius: 16px; background: linear-gradient(135deg, #58CC02 0%, #3FB950 55%, #1CB0F6 100%); color: #fff; padding: 6mm 7mm; display: flex; gap: 6mm; align-items: center; box-shadow: 0 5px 0 #46A302; margin-bottom: 4mm; }
+  .cover h1 { font-size: 24pt; }
+  .cover .sub { font-family: 'Baloo Bhaijaan 2'; font-size: 13pt; opacity: .95; }
+  .cover .meta { margin-top: 2mm; font-size: 9.5pt; opacity: .95; line-height: 1.7; }
+  .cover .qr { background: #fff; border-radius: 12px; padding: 2.5mm; text-align: center; color: #2E7D0A; font-size: 7.5pt; font-weight: 700; flex-shrink: 0; }
+  .cover .qr img { width: 30mm; height: 30mm; display: block; }
+  .infobar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin-bottom: 4mm; }
+  .infobar div { border: 1.5px solid #E2E8F0; border-bottom-width: 3.5px; border-radius: 10px; padding: 2mm 2.5mm; }
+  .infobar span { display: block; font-size: 8pt; color: #64748B; font-weight: 700; }
+  .infobar strong { font-size: 10pt; }
+
+  .theory { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .tcard { border-radius: 12px; padding: 2.5mm 3.5mm; border: 1.5px solid; border-bottom-width: 4px; }
+  .tcard h4 { font-family: 'Baloo Bhaijaan 2'; margin: 0 0 1mm; font-size: 11pt; }
+  .tcard p { font-size: 9.4pt; margin: 0; line-height: 1.5; }
+  .t1 { border-color: #CE82FF; background: #FAF3FF; } .t1 h4 { color: #A560E8; }
+  .t2 { border-color: #1CB0F6; background: #F0FAFF; } .t2 h4 { color: #1899D6; }
+  .t3 { border-color: #FF9600; background: #FFF7EC; } .t3 h4 { color: #CC7800; }
+  .t4 { border-color: #58CC02; background: #F3FCEB; } .t4 h4 { color: #46A302; }
+
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 9.5pt; border: 1.5px solid #CBD5E1; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 1.5mm 2.6mm; vertical-align: top; text-align: right; border-bottom: 1px solid #E2E8F0; }
+  tr:last-child td, tr:last-child th { border-bottom: 0; }
+  th { background: #F1F5F9; color: #1F2937; width: 31mm; font-weight: 800; border-left: 1px solid #E2E8F0; }
+  td ul { margin: 0; padding-right: 4mm; }
+  .card-title { background: #FF9600; color: #fff; font-family: 'Baloo Bhaijaan 2'; font-size: 13pt; text-align: center; padding: 2mm; }
+
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; }
+  figure { margin: 0; border: 1.5px solid #E2E8F0; border-bottom-width: 4px; border-radius: 12px; overflow: hidden; background: #fff; }
+  figure img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+  figcaption { font-size: 8.8pt; padding: 1.5mm 2.5mm; line-height: 1.45; }
+  figcaption b { color: #46A302; }
+
+  .tasks td, .tasks th { text-align: center; vertical-align: middle; }
+  .tasks th { width: auto; background: #E8F9D8; }
+  .tasks td.name { color: #94A3B8; }
+  .tasks td.t { text-align: right; }
+  .refs { font-size: 9.2pt; line-height: 1.55; padding-right: 5mm; }
+  .refs li { margin-bottom: 1.2mm; }
+  .ltr { direction: ltr; text-align: left; unicode-bidi: plaintext; }
+  .pill { display: inline-block; background: #E8F9D8; color: #2E7D0A; border-radius: 8px; padding: 0 2mm; font-weight: 800; font-size: 9pt; }
+  .note { background: #FFFBEA; border: 1.5px dashed #FFC800; border-radius: 10px; padding: 2mm 3mm; font-size: 9.2pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .box { border: 1.5px solid #E2E8F0; border-bottom-width: 3.5px; border-radius: 12px; padding: 2.5mm 3.5mm; }
+  .box h3 { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- ======================= الصفحة 1 ======================= -->
+<div class="page">
+  <div class="cover">
+    <div style="flex:1">
+      <div class="sub">تكليف تصميم لعبة تعليمية · مقرر علم نفس اللعب</div>
+      <h1>المهندس الصغير: جسر الغابة 🌉</h1>
+      <div class="meta">
+        لعبة بنائية رقمية لأطفال الروضة (3 – 6 سنوات) يساعد فيها الطفل "أرنوب المهندس" على بناء جسر بالأشكال الهندسية ليعبر النهر.<br />
+        تاريخ التسليم: الخميس 3 / 12 / 2026 &nbsp;·&nbsp; رابط اللعبة: <span class="ltr" style="font-weight:800">little-engineer-play.vercel.app</span>
+      </div>
+    </div>
+    <div class="qr"><img src="img/qr.png" alt="QR" />امسحي الرمز للعب</div>
+  </div>
+
+  <div class="infobar">
+    <div><span>الفئة العمرية</span><strong>3 – 6 سنوات (3 مراحل)</strong></div>
+    <div><span>المجال التعليمي</span><strong>رياضي (هندسة الأشكال)</strong></div>
+    <div><span>نوع اللعب</span><strong>بنائي · حل مشكلات</strong></div>
+    <div><span>عدد اللاعبين / المدة</span><strong>1 – 2 بالتناوب · 10–15 د</strong></div>
+  </div>
+
+  <div class="section">
+    <h2><span class="num">1</span> فكرة اللعبة والفئة المستهدفة</h2>
+    <p>
+      ينتظر "أرنوب المهندس" — أرنب صغير يرتدي خوذة بناء صفراء — على ضفة نهر في الغابة، ويريد الوصول إلى بيت الشجرة على الضفة الأخرى، لكن الجسر ناقص. يكمل الطفل الجسر بسحب القطع الهندسية من "صندوق القطع" ووضعها في الفراغات المطابقة لها في مخطط الجسر. عند اكتمال الجسر يضغط الطفل زر <b>"انطلق!"</b> فيقفز أرنوب عبر الجسر ويجمع الجزر الذهبي، ويحصل الطفل على نجوم وملصق في "دفتر الملصقات".
+    </p>
+    <p>
+      <b>المفهوم المستهدف:</b> التعرّف على خمسة أشكال هندسية (المربع، المستطيل، المثلث، نصف الدائرة، شبه المنحرف) وتسميتها ومطابقتها وتمييزها، إضافة إلى إكمال الأنماط المتكررة. وهو مفهوم رياضي أساسي في منهج الروضة يرتبط بالتفكير المكاني والتآزر البصري الحركي.
+    </p>
+    <p>
+      <b>مراعاة الفروق الفردية:</b> صُمّمت اللعبة على <b>ثلاث مراحل عمرية</b> لكل منها خمسة مستويات (15 مستوى):
+      <span class="pill">المستكشف الصغير 3–4</span> قطعتان أو ثلاث بظلال ملوّنة مطابقة،
+      <span class="pill" style="background:#DDF4FF;color:#1899D6">البنّاء الذكي 4–5</span> أربع إلى خمس قطع بإطار منقّط خفيف،
+      <span class="pill" style="background:#F5E6FF;color:#A560E8">المهندس العبقري 5–6</span> خمس إلى ست قطع بمخطط خشبي صامت بلا ألوان، مع أنماط متكررة وقطع زائدة لا مكان لها.
+    </p>
+    <p>
+      <b>تصنيف اللعب:</b> حسب المحتوى هي <b>لعب بنائي</b> (يبني الطفل كلاً من أجزاء) مع عناصر <b>لعب ذي قواعد مبسطة</b> (لكل فراغ قطعة مناسبة)، وهو ما يناسب الانتقال من اللعب الوظيفي إلى اللعب البنائي في سن الروضة وفق تصنيف سميلانسكي المستند إلى بياجيه. وحسب البعد الاجتماعي (بارتن) تُلعب <b>فردياً</b> أو <b>تعاونياً بالتناوب</b> عبر وضع "نلعب بالتناوب" حيث يضع كل طفل قطعة ثم ينتظر دوره.
+    </p>
+  </div>
+
+  <div class="section">
+    <h2><span class="num">2</span> الأساس النظري</h2>
+    <div class="theory">
+      <div class="tcard t1">
+        <h4>بياجيه — المرحلة ما قبل العمليات</h4>
+        <p>طفل 2–7 سنوات يبني المفاهيم بالتفاعل الحسي المباشر. حين لا تناسب القطعة الفراغ يحدث <b>اختلال في التوازن</b>؛ فيعدّل الطفل تصوّره (المواءمة) حتى يصل إلى <b>التوازن</b>. التدرّج من الظل الملوّن إلى المخطط الصامت يحاكي الانتقال من الإدراك الحسي إلى التمثيل المجرد.</p>
+      </div>
+      <div class="tcard t2">
+        <h4>فيجوتسكي — منطقة النمو القريبة</h4>
+        <p>زر "مساعدة" والتلميح التلقائي بعد محاولتين غير موفقتين يمثّلان <b>السقالات</b>: تلمع القطعة المناسبة ويظهر خط منقّط إلى مكانها، ثم يختفي الدعم بمجرد النجاح. والراوي الصوتي ينطق اسم كل شكل، فاللغة <b>أداة تفكير</b>، والمعلمة والزميل وسيطان اجتماعيان.</p>
+      </div>
+      <div class="tcard t3">
+        <h4>منتسوري — التحكم في الخطأ</h4>
+        <p>الخطأ مكشوف في المادة نفسها: القطعة غير المناسبة <b>لا تثبت</b> وتعود بلطف مع صوت مرح، فيصحّح الطفل ذاته دون علامة حمراء أو حكم من الكبار. مع <b>بيئة مُعدّة</b> واضحة، وحرية اختيار القطعة والمستوى، وتدرّج من المحسوس إلى المجرد.</p>
+      </div>
+      <div class="tcard t4">
+        <h4>التعزيز الإيجابي والدافعية</h4>
+        <p>النجوم والملصقات وعبارات المدح ("بطل!"، "أحسنت يا مهندس!") تعزيز فوري يرفع الدافعية. النجوم تكافئ <b>الاستقلالية</b> لا "عدم الخطأ": يُسمح بعدد من المحاولات، والمساعدة التلقائية لا تُنقص النجوم، فيبقى <b>الأمن النفسي</b> محفوظاً.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>المهندس الصغير: جسر الغابة — تقرير التكليف</span><span>1</span></div>
+</div>
+
+<!-- ======================= الصفحة 2 ======================= -->
+<div class="page">
+  <div class="box" style="margin-bottom:4mm">
+    <h3 style="margin-top:0">الأسس والعوامل التي روعيت في التصميم</h3>
+    <ul>
+      <li><b>نفسية:</b> الأمن النفسي (لا خسارة ولا عقاب)، الحاجة إلى الإنجاز، شخصية محبّبة يتعلّق بها الطفل. <b>تربوية:</b> التعلّم النشط، التدرّج، التغذية الراجعة الفورية، ربط الرياضيات بقصة. <b>اجتماعية:</b> اللعب بالتناوب، الحوار مع المعلمة، الاحتفاء الجماعي بعبور الجسر.</li>
+      <li><b>عوامل ذاتية:</b> العمر والنضج المعرفي، المهارات الحركية الدقيقة (يمكن اللمس بدل السحب)، عدم إتقان القراءة بعد (لذا تُنطق التوجيهات صوتياً)، الفروق الفردية. <b>عوامل بيئية:</b> الأجهزة المتاحة في الروضة، دور المعلمة، اللغة والثقافة العربية، الوقت المتاح.</li>
+    </ul>
+  </div>
+  <h2><span class="num">3</span> بطاقة اللعبة</h2>
+  <table>
+    <tr><td colspan="2" class="card-title">بطاقة لعبة "المهندس الصغير: جسر الغابة"</td></tr>
+    <tr><th>اسم اللعبة</th><td>المهندس الصغير: جسر الغابة</td></tr>
+    <tr><th>الفئة العمرية</th><td>3 – 6 سنوات، على ثلاث مراحل: المستكشف الصغير (3–4)، البنّاء الذكي (4–5)، المهندس العبقري (5–6).</td></tr>
+    <tr><th>عدد اللاعبين</th><td>طفل واحد، أو طفلان بالتناوب (وضع "نلعب بالتناوب")، ويمكن عرضها على السبورة التفاعلية لمجموعة صغيرة يتناوب أفرادها.</td></tr>
+    <tr><th>مدة اللعب</th><td>10 – 15 دقيقة، مع تنبيه استراحة تلقائي بعد 5 دقائق لعب متواصل أو 4 مستويات متتالية.</td></tr>
+    <tr><th>الهدف العام</th><td>أن يتعرّف الطفل على الأشكال الهندسية الأساسية ويميّزها ويطابقها لبناء جسر متكامل، بما ينمّي التفكير المكاني ومهارات حل المشكلات والتآزر البصري الحركي.</td></tr>
+    <tr><th>الأهداف السلوكية</th><td>
+      <ul>
+        <li>أن يسمّي الطفل الشكل الهندسي (مربع، مستطيل، مثلث، نصف دائرة، شبه منحرف) عند الإشارة إليه.</li>
+        <li>أن يطابق القطعة مع الفراغ المناسب في المخطط بدقة لا تقل عن 80%.</li>
+        <li>أن يميّز بين شكلين متشابهين (الدائرة ونصف الدائرة) ويترك القطعة الزائدة.</li>
+        <li>أن يكمل نمطاً متكرراً بسيطاً (مثلث – مربع – مثلث – ؟).</li>
+        <li>أن يسحب القطعة ويضعها في مكانها بدقة (المهارات الحركية الدقيقة).</li>
+        <li>أن يعيد المحاولة بمثابرة دون إحباط، وأن ينتظر دوره في وضع التناوب.</li>
+      </ul></td></tr>
+    <tr><th>قواعد اللعب وخطواته</th><td>
+      <ul style="list-style:none;padding-right:0">
+        <li><b>1.</b> تختار المعلمة (أو الطفل) المرحلة العمرية المناسبة، ونمط اللعب: فردي أو بالتناوب.</li>
+        <li><b>2.</b> يختار الطفل مستوى من "خريطة الغابة"؛ تُفتح المستويات بالتدريج.</li>
+        <li><b>3.</b> يتأمّل مخطط الجسر ويلاحظ الفراغات وأشكالها، ويستمع لتوجيه أرنوب.</li>
+        <li><b>4.</b> يسحب القطعة إلى الفراغ، أو يلمس القطعة ثم يلمس الفراغ (فيسمع اسم الشكل).</li>
+        <li><b>5.</b> القطعة المناسبة تثبت مع صوت موسيقي وتشجيع، وغير المناسبة تعود بلطف ليجرّب غيرها.</li>
+        <li><b>6.</b> بعد محاولتين غير موفقتين يظهر تلميح تلقائي، ويمكن طلبه في أي وقت بزر "مساعدة".</li>
+        <li><b>7.</b> عند اكتمال الجسر يضغط "انطلق!" فيعبر أرنوب، ويحصل الطفل على نجوم (1–3) وملصق جديد.</li>
+      </ul></td></tr>
+    <tr><th>دور المعلمة</th><td>
+      <ul>
+        <li><b>قبل اللعب:</b> تهيئة قصصية عن أرنوب والنهر، عرض أشكال حقيقية وتسميتها وعدّ أضلاعها، اختيار المرحلة المناسبة لكل طفل، تجهيز الجهاز ومستوى الصوت.</li>
+        <li><b>أثناء اللعب:</b> الملاحظة الهادفة، التشجيع اللفظي، طرح أسئلة مفتوحة ("ما اسم هذا الشكل؟ كم ضلعاً له؟")، تقديم الدعم عند الحاجة وسحبه تدريجياً، وعدم الحل نيابة عن الطفل، وتنظيم الأدوار في وضع التناوب.</li>
+        <li><b>بعد اللعب:</b> مراجعة "لوحة المعلمة"، حوار تأملي ("أي شكل كان الأصعب؟")، نشاط امتدادي ببناء جسر بالمكعبات الحقيقية، تسجيل الملاحظات في ملف الطفل.</li>
+      </ul></td></tr>
+  </table>
+  <div class="foot"><span>المهندس الصغير: جسر الغابة — تقرير التكليف</span><span>2</span></div>
+</div>
+
+<!-- ======================= الصفحة 3 ======================= -->
+<div class="page">
+  <table style="margin-bottom:4mm">
+    <tr><th>دور الطفل</th><td>مستكشف نشط يجرّب ويلاحظ ويصحّح ذاته؛ يتخذ قرار اختيار القطعة ومكانها؛ يسمّي الأشكال ويعبّر عمّا فعله؛ وفي وضع التناوب ينتظر دوره ويساعد زميله بالكلام لا باليد.</td></tr>
+    <tr><th>الأدوات والخامات</th><td>
+      <ul>
+        <li>جهاز لوحي أو حاسوب أو سبورة تفاعلية؛ تعمل اللعبة من المتصفح باللمس أو الفأرة دون تثبيت.</li>
+        <li>نسخة ملموسة مساندة: قطع كرتونية أو خشبية كبيرة ملوّنة بالأشكال الخمسة، ولوحة مطبوعة لمخطط الجسر.</li>
+        <li>دمية أرنب أو بطاقة مصوّرة لـ"أرنوب المهندس" للتهيئة القصصية.</li>
+      </ul></td></tr>
+    <tr><th>تقويم تعلّم الطفل</th><td>
+      <ul>
+        <li><b>ملاحظة مباشرة</b> ببطاقة ملاحظة بسيطة (يسمّي / يطابق / يميّز / يكمل النمط / ينتظر دوره).</li>
+        <li><b>لوحة المعلمة داخل اللعبة</b> تسجّل تلقائياً: المرحلة العمرية، المستويات المنجزة، دقة المحاولة الأولى، الدقة العامة، إتقان كل شكل على حدة، التلميحات المستخدمة، وقت اللعب النشط، الاستراحات، ومهارة التمييز (محاولات وضع القطع الزائدة).</li>
+        <li><b>ملاحظة تربوية تُولَّد تلقائياً</b> تحدّد أقوى وأضعف شكل، وتقترح الانتقال إلى مرحلة أصعب أو العودة إلى أسهل، ويمكن تصديرها ملفاً نصياً.</li>
+        <li><b>أسئلة شفهية</b> بعد اللعب، ونشاط تطبيقي بالمكعبات الحقيقية للتحقق من انتقال أثر التعلّم.</li>
+      </ul></td></tr>
+    <tr><th>تعديلات للتيسير</th><td>مرحلة "المستكشف الصغير" بظلال ملوّنة مطابقة للقطع؛ زر المساعدة والتلميح التلقائي؛ اللمس بدل السحب لمن يجد صعوبة حركية؛ قطع أقل؛ نطق صوتي لكل التوجيهات؛ اللعب مع زميل أكبر بالتناوب.</td></tr>
+    <tr><th>تعديلات لرفع الصعوبة</th><td>مرحلة "المهندس العبقري" بمخططات خشبية صامتة بلا ألوان؛ قطع زائدة للتمييز (دائرة مقابل نصف دائرة)؛ أنماط متكررة في الدرابزين؛ مطالبة الطفل بتسمية الشكل وعدّ أضلاعه قبل وضعه؛ الهدف ثلاث نجوم دون طلب مساعدة.</td></tr>
+    <tr><th>إجراءات السلامة</th><td>
+      <ul>
+        <li><b>سلامة العيون:</b> شاشة "وقت استراحة لعيونك الحلوة!" تظهر تلقائياً بعد 5 دقائق لعب متواصل أو 4 مستويات، وتوجّه الطفل 20 ثانية للنظر بعيداً وتمديد اليدين وتحريك الأصابع.</li>
+        <li><b>السلامة الرقمية:</b> لا إعلانات ولا روابط خارجية ولا مشتريات ولا تسجيل حساب؛ بيانات التقدّم تُحفظ محلياً على الجهاز فقط ولا تُرسل لأي جهة.</li>
+        <li><b>السلامة النفسية:</b> لا أصوات مخيفة ولا علامات خطأ حمراء ولا خسارة؛ عبارات تشجيع دائماً.</li>
+        <li><b>سهولة الاستخدام:</b> أزرار كبيرة (56 بكسل فأكثر)، ألوان عالية التباين، زر كتم الصوت، وتوجيهات مسموعة لا تتطلب القراءة.</li>
+        <li><b>إشراف</b> المعلمة، جلسة قصيرة، ومسافة مناسبة من الشاشة. وفي النسخة الملموسة: قطع كبيرة لا تُبلع، حواف مستديرة، خامات غير سامة.</li>
+      </ul></td></tr>
+  </table>
+
+  <h2><span class="num">4</span> النموذج الأولي</h2>
+  <p>
+    نُفّذ النموذج الأولي <b>رقمياً</b> كتطبيق ويب يعمل من المتصفح على الآيباد والحاسوب والسبورة التفاعلية، ويتضمّن 15 مستوى قابلاً للعب بالكامل. كل الرسومات (الشخصية والغابة والنهر والقطع) والأصوات مصمّمة داخل اللعبة دون ملفات جاهزة من مصادر أخرى. جُرّبت المستويات كلها من أولها لآخرها للتأكد من أنها قابلة للحل وتعمل باللمس والفأرة.
+  </p>
+  <div class="gallery">
+    <figure><img src="img/welcome.png" /><figcaption><b>شاشة البداية:</b> اختيار المرحلة العمرية (ثلاث بطاقات) ونمط اللعب فردياً أو بالتناوب.</figcaption></figure>
+    <figure><img src="img/map.png" /><figcaption><b>خريطة الغابة:</b> مسار متعرّج من خمسة مستويات، تُفتح بالتدريج، مع النجوم المكتسبة لكل مستوى.</figcaption></figure>
+  </div>
+  <div class="foot"><span>المهندس الصغير: جسر الغابة — تقرير التكليف</span><span>3</span></div>
+</div>
+
+<!-- ======================= الصفحة 4 ======================= -->
+<div class="page">
+  <div class="gallery">
+    <figure><img src="img/level1.png" /><figcaption><b>ساحة البناء (3–4 سنوات):</b> الفراغات تظهر بظل ملوّن مطابق للقطعة، وأرنوب يوجّه الطفل بالكلام والصوت.</figcaption></figure>
+    <figure><img src="img/gentle.png" /><figcaption><b>التحكم في الخطأ (منتسوري):</b> القطعة غير المناسبة تعود بلطف مع رسالة "قرّبت كثير! جرّب شكل ثاني يا بطل".</figcaption></figure>
+    <figure><img src="img/hint.png" /><figcaption><b>السقالة (فيجوتسكي):</b> تلمع القطعة المناسبة ويظهر خط ذهبي منقّط إلى مكانها، ثم يختفي الدعم عند النجاح.</figcaption></figure>
+    <figure><img src="img/pattern.png" /><figcaption><b>المهندس العبقري (5–6):</b> مخطط خشبي صامت بلا ألوان، ونمط متكرر في الدرابزين، وقطعة زائدة للتمييز.</figcaption></figure>
+    <figure><img src="img/ready.png" /><figcaption><b>اكتمال الجسر:</b> يضيء الجسر وتتطاير القصاصات، ويظهر زر "انطلق!" ليعبر أرنوب ويجمع الجزر.</figcaption></figure>
+    <figure><img src="img/victory.png" /><figcaption><b>نافذة الفوز:</b> نجوم وسلسلة إنجاز وملصق جديد في دفتر الملصقات (تعزيز إيجابي فوري).</figcaption></figure>
+    <figure><img src="img/teacher.png" /><figcaption><b>لوحة المعلمة:</b> مؤشرات الأداء، إتقان كل شكل، التقدّم في المراحل، وملاحظة تقويمية تلقائية قابلة للتصدير.</figcaption></figure>
+    <figure><img src="img/eyerest.png" /><figcaption><b>استراحة العيون:</b> 20 ثانية مع عدّاد وإرشادات بسيطة، تظهر تلقائياً للحفاظ على صحة الطفل.</figcaption></figure>
+  </div>
+  <div class="foot"><span>المهندس الصغير: جسر الغابة — تقرير التكليف</span><span>4</span></div>
+</div>
+
+<!-- ======================= الصفحة 5 ======================= -->
+<div class="page">
+  <div class="section">
+    <h2><span class="num">5</span> مقترحات التطوير</h2>
+    <div class="grid2">
+      <div class="box">
+        <h3>تطوير تربوي</h3>
+        <ul>
+          <li>إضافة <b>نسخة ملموسة</b> كاملة من القطع الخشبية ولوحة المخطط لدمج اللعب الرقمي بالحسي.</li>
+          <li>وضع <b>"البناء الحر"</b> يصمّم فيه الطفل جسره الخاص دون مخطط، لتنمية الإبداع واللعب الاستكشافي.</li>
+          <li>أشكال ومفاهيم جديدة: الدائرة والمعيّن، والأحجام (كبير/صغير)، والاتجاهات (فوق/تحت).</li>
+          <li>تسجيل صوت المعلمة أو الطفل لتسمية الأشكال بلهجته.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>تطوير تقني وتقويمي</h3>
+        <ul>
+          <li>ملفات متعددة لأطفال الصف الواحد بدل جلسة واحدة لكل جهاز.</li>
+          <li>تصدير تقرير الطفل بصيغة PDF لإرساله لولي الأمر.</li>
+          <li>تجربة ميدانية مع أطفال حقيقيين في روضة، وقياس قبلي وبعدي لمعرفة الأشكال.</li>
+          <li>خيارات وصول إضافية: تكبير القطع، وتباين أعلى لضعاف البصر.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2><span class="num">6</span> توزيع المهام بين عضوات المجموعة</h2>
+    <table class="tasks">
+      <tr><th style="width:9mm">#</th><th style="width:48mm">اسم الطالبة</th><th>المهام</th><th style="width:26mm">نسبة المشاركة</th></tr>
+      <tr><td>1</td><td class="name">........................................</td><td class="t">الأساس النظري وربط اللعبة بالنظريات، وإعداد قائمة المراجع.</td><td>25%</td></tr>
+      <tr><td>2</td><td class="name">........................................</td><td class="t">إعداد بطاقة اللعبة: الأهداف والقواعد وأدوار المعلمة والطفل والتقويم.</td><td>25%</td></tr>
+      <tr><td>3</td><td class="name">........................................</td><td class="t">تصميم النموذج الأولي وتجربته، وإعداد النسخة الملموسة المساندة.</td><td>25%</td></tr>
+      <tr><td>4</td><td class="name">........................................</td><td class="t">تنسيق التقرير وإعداد العرض والتجربة العملية (7 دقائق).</td><td>25%</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2><span class="num">7</span> المراجع</h2>
+    <ol class="refs ltr" style="padding-left:5mm;padding-right:0">
+      <li>Piaget, J. (1962). <i>Play, dreams and imitation in childhood</i>. New York: W. W. Norton.</li>
+      <li>Vygotsky, L. S. (1978). <i>Mind in society: The development of higher psychological processes</i>. Cambridge, MA: Harvard University Press.</li>
+      <li>Wood, D., Bruner, J. S., &amp; Ross, G. (1976). The role of tutoring in problem solving. <i>Journal of Child Psychology and Psychiatry, 17</i>(2), 89–100.</li>
+      <li>Montessori, M. (1967). <i>The absorbent mind</i>. New York: Holt, Rinehart and Winston.</li>
+      <li>Parten, M. B. (1932). Social participation among pre-school children. <i>Journal of Abnormal and Social Psychology, 27</i>(3), 243–269.</li>
+      <li>Smilansky, S. (1968). <i>The effects of sociodramatic play on disadvantaged preschool children</i>. New York: Wiley.</li>
+      <li>Clements, D. H., &amp; Sarama, J. (2009). <i>Learning and teaching early math: The learning trajectories approach</i>. New York: Routledge.</li>
+      <li>American Academy of Pediatrics, Council on Communications and Media. (2016). Media and young minds. <i>Pediatrics, 138</i>(5), e20162591.</li>
+    </ol>
+    <div class="note">
+      <b>أصالة العمل:</b> فكرة اللعبة وقصتها وشخصيتها ومستوياتها من تصميم المجموعة. نُفّذ النموذج الرقمي بتقنيات الويب <span class="ltr" style="display:inline-block">React</span> و<span class="ltr" style="display:inline-block">Vite</span>، واستُعين بمساعد برمجي بالذكاء الاصطناعي <span class="ltr" style="display:inline-block">Claude</span> في كتابة الكود. المرجع المقرّر للمادة: ........................................
+    </div>
+  </div>
+  <div class="foot"><span>المهندس الصغير: جسر الغابة — تقرير التكليف</span><span>5</span></div>
+</div>
+
+</body>
+</html>
